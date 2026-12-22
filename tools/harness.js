@@ -436,7 +436,7 @@
     const standardId = padA.id;
     startScene('MenuScene'); step(30);
     ['Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)', '057e-2009-Pro Controller',
-      'USB Gamepad (STANDARD GAMEPAD Vendor: 0079 Product: 0011)'].forEach(id => {
+      'USB gamepad (Vendor: 081f Product: e401)'].forEach(id => {
       padA.id = id;
       menu.selected = 1; menu.refresh();
       tap(padA, 1);

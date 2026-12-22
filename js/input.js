@@ -24,8 +24,8 @@ const PAD_DEADZONE = 0.35;
 const PAD_BUTTON = { A: 0, B: 1, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 // Nintendo (USB-Hersteller 057e, auch 8BitDo im Switch-Modus): Browser zählen nach
 // Position, Button 0 ist dort mit "B" beschriftet. Einzelne Joy-Cons (2006/2007) nicht.
-// 0079:0011 = DragonRise-Chip in USB-NES-Pads (HutoPi u. a.), Chromium ordnet ihn genauso zu.
-const NINTENDO_PAD = /057e(?!\D+200[67])|0079\D+0011/i;
+// 081f:e401 = HutoPi NES-USB-Pad, am Gerät gemessen: A = 1, B = 0, SELECT = 8, START = 9.
+const NINTENDO_PAD = /057e(?!\D+200[67])|081f\D+e401/i;
 // action = zweiter Knopf (Controller B / Kreis, Tastatur E bzw. Shift) – z. B. für
 // A/B-Wechseln oder den Schild in den Sempach-Minispielen
 const INPUT_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'action', 'start', 'back'];
