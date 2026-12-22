@@ -9,6 +9,7 @@
  *   Linker Stick oder D-Pad = Bewegung, Button 0 (A / Kreuz) = Sprung,
  *   Stick/D-Pad hoch = Hebel, Button 9 (Start / Options) = Bestätigen bzw.
  *   Pause im Level, Button 1 (B / Kreis) = Zurück.
+ *   Nintendo-Layout (auch USB-NES-Pads): A und B sitzen vertauscht → es zählt die Beschriftung.
  *
  * Zuordnung: Spieler 1 bekommt den ersten verbundenen Controller, Spieler 2
  * den zweiten – unabhängig davon, in welchem Browser-Slot sie stecken
@@ -21,6 +22,10 @@
 
 const PAD_DEADZONE = 0.35;
 const PAD_BUTTON = { A: 0, B: 1, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+// Nintendo (USB-Hersteller 057e, auch 8BitDo im Switch-Modus): Browser zählen nach
+// Position, Button 0 ist dort mit "B" beschriftet. Einzelne Joy-Cons (2006/2007) nicht.
+// 0079:0011 = DragonRise-Chip in USB-NES-Pads (HutoPi u. a.), Chromium ordnet ihn genauso zu.
+const NINTENDO_PAD = /057e(?!\D+200[67])|0079\D+0011/i;
 // action = zweiter Knopf (Controller B / Kreis, Tastatur E bzw. Shift) – z. B. für
 // A/B-Wechseln oder den Schild in den Sempach-Minispielen
 const INPUT_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'action', 'start', 'back'];
@@ -79,16 +84,19 @@ class PlayerInput {
     const pad = this.getPad();
     if (pad) {
       const btn = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
+      const swapped = NINTENDO_PAD.test(pad.id);
+      const a = btn(swapped ? PAD_BUTTON.B : PAD_BUTTON.A);
+      const b = btn(swapped ? PAD_BUTTON.A : PAD_BUTTON.B);
       const ax = pad.axes[0] || 0;
       const ay = pad.axes[1] || 0;
       left = left || ax < -PAD_DEADZONE || btn(PAD_BUTTON.LEFT);
       right = right || ax > PAD_DEADZONE || btn(PAD_BUTTON.RIGHT);
       up = up || ay < -PAD_DEADZONE || btn(PAD_BUTTON.UP);
       down = down || ay > PAD_DEADZONE || btn(PAD_BUTTON.DOWN);
-      jump = jump || btn(PAD_BUTTON.A);
-      action = action || btn(PAD_BUTTON.B);
+      jump = jump || a;
+      action = action || b;
       start = btn(PAD_BUTTON.START);
-      back = btn(PAD_BUTTON.B);
+      back = b;
     }
 
     Object.assign(this.state, { left, right, up, down, jump, action, start, back });

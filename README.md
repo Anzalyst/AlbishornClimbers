@@ -85,6 +85,8 @@ Aus **jedem** Spiel und Minispiel führt die Pause (`START` bzw. `ESC`) über �
 | Simon (Spieler 2) | ← / → | Enter | ↑ | Shift |
 | Controller 1 / 2 | Linker Stick / D-Pad | A / Kreuz | Stick / D-Pad hoch | B / Kreis |
 
+Bei Nintendo-Controllern (auch 8BitDo im Switch-Modus und USB-NES-Pads mit der Kennung `0079:0011`, z. B. HutoPi) zählt die Beschriftung: A bestätigt, B geht zurück, obwohl die Knöpfe dort vertauscht sitzen.
+
 Der Aktions-Knopf (B) wird in den Sempach-Minispielen gebraucht (A/B-Wechseln beim Pedalo, Schild bei Brennessel-Alarm!). In Menüs bedeutet B „zurück“.
 
 Tastatur: `ESC` / `P` = Pause, `R` = Level neu starten, `M` = Ton an/aus.

@@ -12,12 +12,32 @@
  *                                         gefiltertes Rauschen (Wasser, Steine …)
  * ===================================================================== */
 
+// Gesamtlautstärke: die Rezepte sind leise (vol 0.02–0.18)
+const MASTER_GAIN = 5;
+
 const Sfx = {
   muted: false,
   _noiseBuffer: null,
+  _master: null,
+
+  /** Gemeinsamer Ausgang: verstärkt alles, ein Limiter fängt laute Überlagerungen ab. */
+  output(ctx) {
+    if (!this._master || this._master.context !== ctx) {
+      this._master = ctx.createGain();
+      this._master.gain.value = MASTER_GAIN;
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -6;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.001;
+      limiter.release.value = 0.1;
+      this._master.connect(limiter).connect(ctx.destination);
+    }
+    return this._master;
+  },
 
   /** Ein Ton mit Tonhöhen-Rampe. */
-  tone(ctx, { from, to = from, dur = 0.1, type = 'square', vol = 0.07, delay = 0 }, out = ctx.destination) {
+  tone(ctx, { from, to = from, dur = 0.1, type = 'square', vol = 0.07, delay = 0 }, out = this.output(ctx)) {
     const t0 = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -49,7 +69,7 @@ const Sfx = {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(vol, t0);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(biquad).connect(gain).connect(ctx.destination);
+    src.connect(biquad).connect(gain).connect(this.output(ctx));
     src.start(t0);
     src.stop(t0 + dur + 0.02);
   },
@@ -219,7 +239,7 @@ const Sfx = {
     let t = startDelay;
     const ctx = this.context(scene);
     const bus = ctx ? ctx.createGain() : null;   // eigene Leitung, damit man sie abklemmen kann
-    if (bus) bus.connect(ctx.destination);
+    if (bus) bus.connect(this.output(ctx));
     song.notes.forEach(([note, beats]) => {
       if (bus && note !== 'R') {
         const f = this.noteFreq(note);

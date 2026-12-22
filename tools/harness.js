@@ -432,6 +432,31 @@
     tap(padA, 1); step(30);
     check('Albishorn-Menü: B → Spielauswahl', active('GameSelectScene'));
 
+    // Nintendo-Layout: Button 1 ist mit "A" beschriftet und bestätigt, Button 0 ("B") geht zurück
+    const standardId = padA.id;
+    startScene('MenuScene'); step(30);
+    ['Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)', '057e-2009-Pro Controller',
+      'USB Gamepad (STANDARD GAMEPAD Vendor: 0079 Product: 0011)'].forEach(id => {
+      padA.id = id;
+      menu.selected = 1; menu.refresh();
+      tap(padA, 1);
+      const opened = menu.mode === 'password';
+      tap(padA, 0);
+      check(`Nintendo-Pad: A bestätigt, B geht zurück (${id})`, opened && menu.mode === 'main');
+    });
+    padA.id = standardId;
+
+    // Lautstärke: Töne, Rauschen und Melodien laufen über den verstärkten Ausgang
+    const viaMaster = play => {
+      const ctx = new OfflineAudioContext(1, 480, 48000);
+      play(ctx);
+      return !!Sfx._master && Sfx._master.context === ctx && Sfx._master.gain.value === MASTER_GAIN;
+    };
+    const realContext = Sfx.context;
+    check('Ton läuft über den verstärkten Ausgang', viaMaster(ctx => Sfx.tone(ctx, { from: 440 })) &&
+      viaMaster(ctx => Sfx.noise(ctx, {})) &&
+      viaMaster(ctx => { Sfx.context = () => ctx; Sfx.melody(null, Sfx.songs.credits); Sfx.context = realContext; }));
+
     // 10) Tastatur: P öffnet die Pause, ESC schliesst sie (statt ins Menü zu springen)
     startLevel();
     key('keydown', 80); step(); key('keyup', 80); step(2);
